@@ -96,6 +96,22 @@ function setCachedFlag(ready: boolean) {
   else removeStorage(OFFLINE_CACHE_CONFIG.readyFlagKey);
 }
 
+/** True once every offline map file has been saved (shown in Settings). */
+export function isOfflineMapSaved() {
+  return isAlreadyCached();
+}
+
+/**
+ * Downloads the offline map files again (Settings → "Save again"), for
+ * when the map has changed or a save was cut short. Gives back whether
+ * everything was saved.
+ */
+export async function saveOfflineMapAgain() {
+  setCachedFlag(false);
+  await preloadOfflineMapAssets();
+  return isAlreadyCached();
+}
+
 export async function preloadOfflineMapAssets() {
   if (!navigator.onLine || !("caches" in window) || isAlreadyCached()) return;
 

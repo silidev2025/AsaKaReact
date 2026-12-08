@@ -1,0 +1,14 @@
+# Maven build output
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# The H2 database files (created on first run; your local data)
+data/
+
+# Editors
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath

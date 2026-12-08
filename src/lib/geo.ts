@@ -25,6 +25,62 @@ export function isInsideBounds([lng, lat]: LngLat, bounds: Bounds) {
   );
 }
 
+const EARTH_RADIUS_METERS = 6371000;
+
+/** Meters in one degree of latitude (north-south). */
+const METERS_PER_DEGREE_LAT = (Math.PI / 180) * EARTH_RADIUS_METERS;
+
+export function toRadians(degrees: number) {
+  return (degrees * Math.PI) / 180;
+}
+
+/**
+ * How far apart two points are, in meters, along the Earth's surface (the
+ * "haversine" formula). Exact enough for walking around a campus.
+ */
+export function distanceMeters([fromLng, fromLat]: LngLat, [toLng, toLat]: LngLat) {
+  const deltaLat = toRadians(toLat - fromLat);
+  const deltaLng = toRadians(toLng - fromLng);
+  const a =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(toRadians(fromLat)) * Math.cos(toRadians(toLat)) * Math.sin(deltaLng / 2) ** 2;
+  return EARTH_RADIUS_METERS * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/**
+ * The compass direction from one point to another, in degrees: 0 is north,
+ * 90 east. The map uses it to face the way the user walks next.
+ */
+export function bearingDegrees([fromLng, fromLat]: LngLat, [toLng, toLat]: LngLat) {
+  const lat1 = toRadians(fromLat);
+  const lat2 = toRadians(toLat);
+  const deltaLng = toRadians(toLng - fromLng);
+  const y = Math.sin(deltaLng) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(deltaLng);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
+/** Meters in one degree of longitude (east-west), which shrinks away from the equator. */
+function metersPerDegreeLng(lat: number) {
+  return METERS_PER_DEGREE_LAT * Math.cos(toRadians(lat));
+}
+
+/**
+ * The point some meters east and north of another. It treats the ground as
+ * flat, which is exact enough across a campus.
+ */
+export function offsetByMeters([lng, lat]: LngLat, eastMeters: number, northMeters: number): LngLat {
+  return [lng + eastMeters / metersPerDegreeLng(lat), lat + northMeters / METERS_PER_DEGREE_LAT];
+}
+
+/** How far one point is east and north of another, in meters: the reverse of offsetByMeters. */
+export function metersEastNorth([fromLng, fromLat]: LngLat, [toLng, toLat]: LngLat) {
+  return {
+    east: (toLng - fromLng) * metersPerDegreeLng(fromLat),
+    north: (toLat - fromLat) * METERS_PER_DEGREE_LAT,
+  };
+}
+
 /** Bounds in the [west, south, east, north] array form MapLibre accepts. */
 export function boundsToArray(bounds: Bounds): [number, number, number, number] {
   return [bounds.west, bounds.south, bounds.east, bounds.north];

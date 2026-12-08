@@ -16,6 +16,13 @@ New to the code? Start with [docs/GUIDE.md](docs/GUIDE.md). It explains where ev
 - [x] Schedule: classes held in a room, and a weekly timetable window
 - [x] Directory: every building A to Z with its rooms, opened from "Browse all buildings" in the search
 - [x] GetDirections: your location on the map, the My Location button, and a walking route to the picked building or room
+- [x] Favorites: star rooms and buildings; the first few show in the search dropdown, the rest in the Favorites window
+- [x] ImportSchedule and ImportResult: paste a study load (or open a .txt or .csv file), check the classes and rooms that were read, and save them as My schedule; the search dropdown shows the next class
+- [x] SetUpProfile: a profile keeps favorites and the schedule on the server, so they're on every device; another device opens it with the profile's code
+- [x] Settings: the profile, links to your lists and reports, preferences, the offline map, the server status, and Reset app
+- [x] Route: step-by-step directions to a room with a walking guide, worked out from the building's floor plan, starting from your location, following the GPS on campus, or stepped through by hand anywhere else
+- [x] FloorPlan: a 3D view of the building's floors (three.js) with the guide walking the route
+- [x] FlagWrongInfo, ReportMissingRoom and SavedReports: report wrong or missing rooms to the YourRoute team, and follow each report's status
 
 ### Testing directions off campus
 
@@ -48,6 +55,17 @@ Offline mode only works in a production build, because the service worker is not
 npm run build
 npm run preview
 ```
+
+### The server
+
+Profiles, synced favorites and schedules, and reports need the Spring Boot server in `backend/` (JDK 21). Start it in a second terminal:
+
+```sh
+cd backend
+./mvnw spring-boot:run
+```
+
+The app reaches it through Vite at `/api`, so nothing else needs setting up. Without the server the app still works: favorites and the schedule stay on the device, and reports wait to be sent. See [backend/README.md](backend/README.md) for the API, the database and the admin key.
 
 ## Settings
 

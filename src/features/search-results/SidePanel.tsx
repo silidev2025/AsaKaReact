@@ -12,6 +12,8 @@ import type { SearchCategory } from "../../lib/search";
 import { useQueryStore } from "../../store/queryStore";
 import LocationButton from "../get-directions/LocationButton";
 import RoomDetails from "../room-details/RoomDetails";
+import RouteCard from "../route/RouteCard";
+import SettingsButton from "../settings/SettingsButton";
 import BuildingResult from "./BuildingResult";
 import s from "./SidePanel.module.css";
 
@@ -35,12 +37,19 @@ export default function SidePanel() {
   const Panel = category ? RESULT_PANELS[category] : undefined;
 
   return (
-    // The controls row holds the "my location" button and, when a result is
-    // picked, the panel. See SidePanel.module.css for how they are placed.
+    // The controls row holds the round buttons (Settings and "my location")
+    // and, when a result is picked, the panel. See SidePanel.module.css for
+    // how they are placed.
     <div className={s.controls}>
-      <LocationButton />
+      <div className={s.roundButtons}>
+        <SettingsButton />
+        <LocationButton />
+      </div>
       {Panel && (
         <section className={s.panel} aria-label="Search result">
+          {/* While a step-by-step route runs, its card sits on top and
+              doesn't scroll away with the details below it. */}
+          <RouteCard />
           {/* A different "key" makes React build a fresh panel, so moving
               from one building to another starts back at page 1 instead
               of keeping the old building's page. */}

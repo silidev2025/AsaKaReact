@@ -62,6 +62,19 @@
   /* Thin scrollbars in lists and panels */
   --color-scrollbar: hsl(6, 63%, 48%);
   --color-scrollbar-track: hsl(0, 0%, 98%);
+  /* Behind the 3D floor plan while it loads. The 3D view's own colors are in
+     src/config/floorPlan.ts, because three.js can't read CSS. */
+  --color-floor-plan: #f5f2ec;
+  /* Frosted white for bars that float over a picture, like the floor plan's toolbar */
+  --color-glass: rgba(255, 255, 255, 0.88);
+  /* A thin light edge around buttons that sit on a picture */
+  --color-glass-edge: hsla(0, 0%, 100%, 0.34);
+  /* Pale backgrounds behind red, green and blue labels (errors, report statuses) */
+  --color-error-tint: hsla(0, 70%, 50%, 0.09);
+  --color-success-tint: hsla(160, 80%, 25%, 0.12);
+  --color-info-tint: hsla(225, 70%, 40%, 0.1);
+  /* The star on a favorite */
+  --color-favorite: #e0a100;
 
   /* Font */
   --font-family:

@@ -29,3 +29,23 @@ export function removeStorage(key: string) {
     // Nothing to do.
   }
 }
+
+/**
+ * Reads a value saved with writeStoredJson. Gives back null when nothing is
+ * saved or the text isn't valid JSON. The type is "unknown", so the caller
+ * says what it saved there, like: readStoredJson(key) as Profile | null.
+ */
+export function readStoredJson(key: string): unknown {
+  const text = readStorage(key);
+  if (text === null) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** Saves any value as JSON text. */
+export function writeStoredJson(key: string, value: unknown) {
+  writeStorage(key, JSON.stringify(value));
+}

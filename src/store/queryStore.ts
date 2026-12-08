@@ -21,6 +21,7 @@ import {
 } from "../lib/search";
 import { readStorage, writeStorage } from "../lib/storage";
 import { useLocationStore } from "./locationStore";
+import { useRouteStore } from "./routeStore";
 
 type QueryState = {
   /** The text in the search box right now. */
@@ -40,7 +41,15 @@ type QueryState = {
   selectResult: (item: SearchItem) => void;
   /** Empties the search box and forgets the picked result. */
   clearQuery: () => void;
+  /** Forgets the recent searches (from Settings). */
+  clearRecentSearches: () => void;
 };
+
+/** Ends a step-by-step route unless it leads to the room just picked. */
+function stopRouteUnlessTo(roomCode: string | null) {
+  const routeStore = useRouteStore.getState();
+  if (routeStore.activeRoute?.roomCode !== roomCode) routeStore.stopRoute();
+}
 
 /** Reads the saved recent searches, keeping only valid, findable ones. */
 function loadRecentSearches(): SearchItem[] {
@@ -80,6 +89,7 @@ export const useQueryStore = create<QueryState>()((set, get) => ({
     // A walking route belongs to the result it was asked for, so picking
     // something else removes it.
     useLocationStore.getState().clearDestination();
+    stopRouteUnlessTo(item.category === "room" ? item.value : null);
     set({
       inputValue: item.value,
       type: "result",
@@ -91,6 +101,12 @@ export const useQueryStore = create<QueryState>()((set, get) => ({
 
   clearQuery: () => {
     useLocationStore.getState().clearDestination(); // the route goes too
+    stopRouteUnlessTo(null);
     set({ inputValue: "", type: "query", category: null, value: "" });
+  },
+
+  clearRecentSearches: () => {
+    writeStorage(STORAGE_KEYS.recentSearches, "[]");
+    set({ recentSearches: [] });
   },
 }));

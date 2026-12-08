@@ -20,6 +20,16 @@ export default defineConfig(({ mode }) => {
   // Read .env so the install prompt uses the same name as the page.
   const env = loadEnv(mode, ".");
 
+  // During "npm run dev" and "npm run preview", requests to /api go on to the
+  // Spring Boot backend (backend/), so the app and the API look like one site
+  // and the browser needs no CORS permission.
+  const apiProxy = {
+    "/api": {
+      target: env.VITE_API_PROXY_TARGET || "http://localhost:8080",
+      changeOrigin: true,
+    },
+  };
+
   return {
     plugins: [
       react(),
@@ -35,12 +45,15 @@ export default defineConfig(({ mode }) => {
         injectRegister: false,
         includeAssets: ["favicon.ico", "apple-touch-icon.png"],
         workbox: {
-          // Files saved when the app is first opened.
+          // Files saved when the app is first opened (glb: the floor plan
+          // guide's 3D model, public/models/guide.glb).
           globPatterns: [
-            "**/*.{js,css,html,ico,png,svg,webmanifest,json,jpg,ttf,wasm}",
+            "**/*.{js,css,html,ico,png,svg,webmanifest,json,jpg,ttf,wasm,glb}",
           ],
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           navigateFallback: "index.html",
+          // Never answer the backend's addresses with the app's page.
+          navigateFallbackDenylist: [/^\/api\//],
           clientsClaim: true,
           skipWaiting: true,
           // Files saved the first time they are used. "CacheFirst" means use
@@ -110,7 +123,7 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 1500,
     },
 
-    server: { host: true, allowedHosts: TUNNEL_HOSTS },
-    preview: { host: true, allowedHosts: TUNNEL_HOSTS },
+    server: { host: true, allowedHosts: TUNNEL_HOSTS, proxy: apiProxy },
+    preview: { host: true, allowedHosts: TUNNEL_HOSTS, proxy: apiProxy },
   };
 });

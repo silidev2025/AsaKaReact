@@ -17,9 +17,15 @@ const DASHES = [1.5, 1.5];
 
 type RouteLineProps = {
   route: WalkingRoute;
+  /**
+   * Names the line's source and layers. MapLibre needs every name to be
+   * different, so a second line on the map (the Route feature's step
+   * route) passes its own id.
+   */
+  id?: string;
 };
 
-export default function RouteLine({ route }: RouteLineProps) {
+export default function RouteLine({ route, id = "walking-route" }: RouteLineProps) {
   // GeoJSON is the standard format for shapes on a map. This is one line
   // through all the route's points. "as const" tells TypeScript these are
   // the exact words GeoJSON expects, not just any text.
@@ -30,9 +36,9 @@ export default function RouteLine({ route }: RouteLineProps) {
   };
 
   return (
-    <Source id="walking-route" type="geojson" data={line}>
+    <Source id={id} type="geojson" data={line}>
       <Layer
-        id="walking-route-casing"
+        id={`${id}-casing`}
         type="line"
         layout={{ "line-cap": "round", "line-join": "round" }}
         paint={{
@@ -42,7 +48,7 @@ export default function RouteLine({ route }: RouteLineProps) {
         }}
       />
       <Layer
-        id="walking-route-line"
+        id={`${id}-line`}
         type="line"
         layout={{ "line-cap": "round", "line-join": "round" }}
         paint={{

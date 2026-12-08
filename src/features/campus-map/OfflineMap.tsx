@@ -15,12 +15,13 @@ import { cx } from "../../lib/cx";
 import type { LngLat } from "../../lib/geo";
 import { useLocationStore } from "../../store/locationStore";
 import type { WalkingRoute } from "../get-directions/useWalkingRoute";
+import { useRouteGuideStep } from "../route/RouteGuideMarker";
 import s from "./OfflineMap.module.css";
 
 type OfflineMapProps = {
   activeBuildingName: string | null;
   onBuildingSelect: (building: CampusBuilding, event: MouseEvent) => void;
-  /** The walking route to draw, if "Get Directions" was pressed. */
+  /** The walking route to draw: from "Get Directions", or a room's step route. */
   route: WalkingRoute | null;
 };
 
@@ -61,6 +62,8 @@ export default function OfflineMap({
   const userCoords = useLocationStore((state) => state.coords);
   const isMock = useLocationStore((state) => state.isMock);
   const destination = useLocationStore((state) => state.destination);
+  // The walking guide of a step-by-step route (the Route feature).
+  const guideStep = useRouteGuideStep();
 
   // The route as SVG polyline points: "x1,y1 x2,y2 ...".
   const routePoints = route?.points
@@ -117,6 +120,11 @@ export default function OfflineMap({
       {destination && (
         <div className={s.destinationPin} style={toSketchPosition(destination)} title="Destination">
           <Route size={16} />
+        </div>
+      )}
+      {guideStep && (
+        <div className={s.destinationPin} style={toSketchPosition(guideStep.coords)} title={guideStep.label}>
+          <UserRound size={16} />
         </div>
       )}
       {userCoords && (

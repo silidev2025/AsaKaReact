@@ -37,6 +37,12 @@
   animation: slide-in var(--window-ms) ease var(--window-delay-ms) both;
 }
 
+/* Forms and short lists (Modal's size="narrow"). */
+.narrow {
+  flex-basis: 36rem;
+  width: min(36rem, 100%);
+}
+
 /* Edge-to-edge content like the welcome window. */
 .banner {
   flex: 0 1 48rem;

@@ -6,7 +6,20 @@
 // 1.5 hours long.
 
 import { SCHEDULE_CONFIG } from "../config/schedule";
-import type { ClassRow } from "./catalog";
+
+/**
+ * What the timetable needs to know about a class. Both a room's classes
+ * from the catalog (ClassRow in catalog.ts) and the student's imported
+ * classes (ImportedClass in scheduleImport.ts) have these fields, so either
+ * can be drawn. TypeScript only checks the fields are there ("structural
+ * typing"); extra fields are fine.
+ */
+export type TimetableClass = {
+  courseCode: string;
+  section: string;
+  type: string;
+  schedule: string;
+};
 
 /** One meeting of a class: which days, from when to when. */
 export type Meeting = {
@@ -112,20 +125,22 @@ export function getCourseColor(courseCode: string) {
 }
 
 /** "CS 101 (LEC)", or just "CS 101" when the type is missing. */
-export function getClassLabel(classRow: ClassRow) {
+export function getClassLabel(classRow: TimetableClass) {
   return classRow.type ? `${classRow.courseCode} (${classRow.type})` : classRow.courseCode;
 }
 
 /** Turns a room's classes into timetable blocks: one per class, meeting and day. */
-export function toTimetableBlocks(classes: ClassRow[]): TimetableBlock[] {
+export function toTimetableBlocks(classes: TimetableClass[]): TimetableBlock[] {
   const blocks: TimetableBlock[] = [];
-  for (const classRow of classes) {
+  classes.forEach((classRow, classNumber) => {
     splitSchedule(classRow.schedule).forEach((meetingText, meetingNumber) => {
       const meeting = parseMeeting(meetingText);
       if (!meeting || meeting.endHour <= meeting.startHour) return; // skip what can't be drawn
       for (const dayIndex of meeting.dayIndexes) {
         blocks.push({
-          key: `${classRow.id}-${meetingNumber}-${dayIndex}`,
+          // The class's place in the list keeps keys apart, even for two
+          // classes with the same code.
+          key: `${classNumber}-${meetingNumber}-${dayIndex}`,
           dayIndex,
           startHour: meeting.startHour,
           endHour: meeting.endHour,
@@ -135,7 +150,7 @@ export function toTimetableBlocks(classes: ClassRow[]): TimetableBlock[] {
         });
       }
     });
-  }
+  });
   return blocks;
 }
 

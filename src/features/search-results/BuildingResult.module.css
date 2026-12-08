@@ -15,8 +15,18 @@
   gap: 0.25rem;
 }
 
+/* The name, with the favorite star on the right. */
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .title {
   margin: 0;
+  /* Lines the name up with the middle of the star button. */
+  padding-top: 0.5rem;
   color: var(--color-text);
   font-size: 1.125rem;
   font-weight: bold;

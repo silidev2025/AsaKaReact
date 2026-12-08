@@ -8,6 +8,7 @@
 import { CornerRightUp } from "lucide-react";
 import type { LngLat } from "../../lib/geo";
 import { useLocationStore } from "../../store/locationStore";
+import { useRouteStore } from "../../store/routeStore";
 
 type GetDirectionsButtonProps = {
   /** Where to walk to: the building's position. */
@@ -19,6 +20,8 @@ type GetDirectionsButtonProps = {
 export default function GetDirectionsButton({ destination, className }: GetDirectionsButtonProps) {
   function handleClick() {
     const { requestLocation, setDestination } = useLocationStore.getState();
+    // One route at a time: a step-by-step route to a room makes way.
+    useRouteStore.getState().stopRoute();
     requestLocation();
     setDestination(destination);
   }

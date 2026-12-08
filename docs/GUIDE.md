@@ -8,6 +8,7 @@ A short guide to finding your way around the code. It grows with each feature.
 2. `src/main.tsx` puts the `<App />` component into that div.
 3. `src/App.tsx` looks at the web address. For `/changelog` it shows the changelog page; otherwise the map (`<CampusMap />`) with the home screen on top (`<Home />`). The install and update prompts appear on both.
 4. Each feature lives in its own folder in `src/features/`.
+5. What has to reach other devices or the YourRoute team (profiles, favorites, schedules, reports) is also saved on the server, a Spring Boot app in `backend/`. The app works without it; see "Saving to the server" below and `backend/README.md`.
 
 ## Where things live
 
@@ -26,7 +27,9 @@ A short guide to finding your way around the code. It grows with each feature.
 | `src/hooks/` | Reusable React hooks | `useOnlineStatus()` |
 | `src/store/` | State shared by several features | the map, the active building |
 | `src/features/<name>/` | One feature: its components, its CSS, its own hooks | `campus-map/` |
-| `public/` | Files served as they are: icons, fonts, the map style | `liberty-customized.json` |
+| `public/` | Files served as they are: icons, fonts, the map style, the floor plan guide's 3D model | `liberty-customized.json` |
+| `art/guide/` | The Blender scripts that make the floor plan guide's 3D model, its pictures, and the Blender file. Not part of the app | `build_all.py` |
+| `backend/` | The server (Spring Boot, Java): profiles, favorites, schedules, reports. Its own guide is `backend/README.md` | `ProfileController.java` |
 
 The rule: **no hardcoded values inside components.** A number, color, text or address that someone might want to change goes in `.env`, `src/data/`, `src/config/` or `theme.css`, and the component reads it from there.
 
@@ -71,6 +74,19 @@ The rule: **no hardcoded values inside components.** A number, color, text or ad
 | Change the search box hint text | `placeholder` in `src/data/search.json` |
 | Show more or fewer suggestions or recent searches | `src/config/search.ts` |
 | Change the search box width on computers | `sidePanelWidthRem` in `src/config/layout.ts` |
+| Add step-by-step directions to a room | add the room (its floor and place along the corridor) to its building's `rooms` in `src/data/floor-plans.json`; the route is worked out from that |
+| Change how close the GPS must be to count a route step as reached | `arrivalRadiusMeters` in `src/config/route.ts` |
+| Change the wording of route steps | `text` in `src/config/route.ts` |
+| Draw another building in 3D | add its floors, stairs, rooms and entrance, and where it sits on the map (`anchor`, `bearing`), to `src/data/floor-plans.json` |
+| Change the 3D view's colors, camera, or the guide's height and speed | `src/config/floorPlan.ts` |
+| Change the guide's 3D model (face, hair, uniform, walk) | the scripts in `art/guide/`, then export it again (see "The guide's 3D model" under FloorPlan) |
+| Change the "What's wrong?" choices, the floors, or the report status words | `src/data/report-options.json` |
+| Change the program suggestions in the profile form | `src/data/programs.json` |
+| Change the text "Try the example" fills in | `src/data/schedule-example.txt` |
+| Let a user keep more favorites or classes | `src/config/lists.ts`, and the same number on the server (`MAX_FAVORITES` in `FavoriteService.java`, `MAX_CLASSES` in `ScheduleService.java`) |
+| Change how long "Tap again to delete" waits | `CONFIRM_STEP.resetAfterMs` in `src/config/ui.ts` |
+| Use a server on another address | `VITE_API_URL` or `VITE_API_PROXY_TARGET` in `.env` |
+| Change the admin key for reviewing reports | `yourroute.admin-key` in `backend/src/main/resources/application.properties` |
 
 ## React ideas used so far
 
@@ -121,6 +137,15 @@ Each one is explained in a comment where it first appears in the code.
 | Stores working together | One store calling another with `getState()` (clearing the search also clears the route) | `src/store/queryStore.ts` |
 | Map layers from React | `<Source>` holds a shape, `<Layer>` says how to paint it | `RouteLine.tsx` |
 | Reading theme colors in code | `getComputedStyle` for places CSS can't reach, like the map canvas | `src/lib/theme.ts` |
+| Forms | `<form onSubmit>` with `event.preventDefault()`, so the browser doesn't reload the page | `ProfileForm.tsx` |
+| `try` / `catch` / `finally` | Show an error when an `await` fails, and turn off "Saving…" either way | `ProfileForm.tsx` |
+| `useId` | A unique id, here linking a text box to its list of suggestions | `ProfileForm.tsx` |
+| Loading a component only when needed | `React.lazy()`, with `<Suspense>` showing something while it downloads | `FloorPlanHost.tsx` |
+| A non-React library in an effect | three.js draws inside a `<div>` React owns; the effect's cleanup frees it | `FloorPlanView.tsx` |
+| A timer in an effect | `setTimeout` started in `useEffect` and cancelled in its cleanup | `useConfirmStep.ts` |
+| Reading a file the user picked | `<input type="file">`, then `await file.text()` | `ImportScheduleWindow.tsx` |
+| A component passed as a prop | `icon={Star}`, renamed to `Icon` so JSX can draw it | `SettingsWindow.tsx` |
+| Offline first | Save on the device first, mark it unsynced, send it when the server can be reached | `src/lib/serverSync.ts` |
 
 ## Features
 
@@ -288,6 +313,202 @@ How it flows:
 4. Picking another result or clearing the search removes the route.
 
 The offline sketch (`OfflineMap.tsx`) draws the same route with the user and destination pins.
+
+### Favorites (`src/features/favorites/`)
+
+Star a room or building to find it again quickly.
+
+| File | Job |
+| --- | --- |
+| `FavoriteButton.tsx` | The star beside a room's or building's name in the side panel |
+| `FavoritesSection.tsx` | "Favorites" at the top of the search dropdown: the first few, and "See all" |
+| `FavoritesWindow.tsx` | Every favorite; tap one to see it on the map, tap its star to take it out |
+| `Favorites.module.css` | Styles |
+
+The list lives in `src/store/favoritesStore.ts` and is saved in the browser. With a profile it is also saved on the server (see "Saving to the server" below).
+
+### ImportSchedule, ImportResult and My schedule (`src/features/import-schedule/`)
+
+The student pastes their study load (or opens a .txt or .csv file), checks what the app read, and saves it as their schedule.
+
+| File | Job |
+| --- | --- |
+| `ImportScheduleWindow.tsx` | The paste box, Open file, Try the example, and Read schedule |
+| `ImportResultWindow.tsx` | The classes that were read, each saying whether its room is on the map; the lines that couldn't be read; Save as my schedule |
+| `MyScheduleWindow.tsx` | The saved schedule as a weekly timetable and a list; Clear schedule |
+| `ClassCard.tsx` | One class: code, type, section, title, meetings, room, and its buttons |
+| `NextClassHint.tsx` | "Next class: CSIT340 · Today 1:00 PM · GLE 201" in the search dropdown |
+| `useClassActions.ts` | What a card's buttons do: show the room on the map, or report it missing |
+| `ImportSchedule.module.css` | Styles |
+
+Shared pieces it uses:
+
+| File | Job |
+| --- | --- |
+| `src/lib/scheduleImport.ts` | Reads the pasted text into classes, and finds the next class. Plain functions; the rules are explained at the top of the file |
+| `src/store/myScheduleStore.ts` | The saved classes, and the draft being checked in Import result |
+| `src/lib/schedule.ts` | The same schedule reading and timetable the Schedule feature uses |
+| `src/data/schedule-example.txt` | The text "Try the example" fills in |
+
+How a line is read:
+
+```
+CSIT340   Industry Elective 1   G1        LEC    3       TTh 01:00PM-02:30PM   GLE 201
+code      title                 section   type   units   schedule              room
+```
+
+The line is cut into columns at tabs (a table copied from the student portal), commas (a CSV file), or two or more spaces. Each column is recognized by how it looks, so the columns can be in a different order, except that the course code comes before the schedule and the room after it. A line with a schedule but no course code is another meeting of the class above it, like its lab.
+
+How it flows:
+
+1. Read schedule calls `parseScheduleText(text)`. The classes go into the store as a draft, and the Import result window opens.
+2. The student removes any wrong classes and taps Save as my schedule, which calls `saveDraft()`. My schedule opens.
+
+### SetUpProfile (`src/features/profile/`)
+
+| File | Job |
+| --- | --- |
+| `SetUpProfileWindow.tsx` | Without a profile: New profile, or I have a code. With one: its code, the edit form, Remove from this device, Delete profile |
+| `ProfileForm.tsx` | Name, student ID, program and year level. Shows the server's message under any field it refused |
+| `ProfileCodeCard.tsx` | The profile's code, big, with a Copy button |
+| `Profile.module.css` | Styles |
+
+Shared pieces: `src/store/profileStore.ts` (the profile, saved in the browser), `src/lib/serverSync.ts` (`createProfile`, `updateProfile`, `linkProfile`, `deleteProfile`), `src/data/programs.json` (program suggestions; any text is allowed) and `src/hooks/useConfirmStep.ts` ("Tap again to delete").
+
+There are no passwords: the code is the key. "I have a code" opens a profile made on another device. The favorites from both are combined, and the profile's saved schedule (if it has one) replaces the one on this device.
+
+### Settings (`src/features/settings/`)
+
+| File | Job |
+| --- | --- |
+| `SettingsButton.tsx` | The gear button beside the side panel |
+| `SettingsWindow.tsx` | Profile, Your things (links to the other windows), Preferences, This device (recent searches, offline map, server status), Reset app |
+| `Settings.module.css` | Styles |
+
+Preferences are kept by `src/store/settingsStore.ts`. Reset app removes every key listed in `STORAGE_KEYS` (`src/config/storageKeys.ts`) and reloads the page; a profile on the server stays.
+
+### Route (`src/features/route/`)
+
+Step-by-step directions to a room, with a little guide on the map.
+
+| File | Job |
+| --- | --- |
+| `StartRouteButton.tsx` | "Start route" on the room panel, for rooms that have a route |
+| `RouteCard.tsx` | The card at the top of the side panel: the step, its instruction, Previous / Next, 3D floor plan, End |
+| `RouteGuideMarker.tsx` | The guide standing at the current step on the map |
+| `useFollowRoute.ts` | Hands each GPS position to the store, and points the camera at the next step |
+| `Route.module.css` | Styles |
+
+Shared pieces: `src/store/routeStore.ts` (the route, the step, live or demo), `src/lib/roomRoutes.ts` (works out each route from the floor plan), `src/config/route.ts` (arrival distance, camera, the words of the steps).
+
+A route runs in one of two modes:
+
+- **Live**: on campus with location on. When the GPS puts the user within `arrivalRadiusMeters` (10 m) of the next step, the route moves on to it.
+- **Demo**: anywhere else. The guide stands at each step, and Previous / Next move it. Tapping Previous or Next during live mode switches to demo for the rest of the route, so the GPS doesn't pull the step back.
+
+Routes aren't written by hand. `src/lib/roomRoutes.ts` works one out for every room drawn in a floor plan (`src/data/floor-plans.json`):
+
+1. **Your location**, when the GPS knows it. If the GPS answers only after the route has started, the route switches to start from there. Without the GPS, the route starts at the entrance.
+2. **The building's entrance**, from the floor plan's `entrance`.
+3. **The stairs** that make the walk shortest, for a room above the ground floor. The route climbs one flight per floor.
+4. **The room's door.**
+
+Each step's spot on the map comes from its spot in the floor plan, turned into a map position with the plan's `anchor` (where the middle of the plan is on the map) and `bearing` (which way the corridor runs). For GLE, both come from the building's outline in the map data. So far GLE 201 is the only named room in a floor plan. Adding a room to `rooms` gives it a route.
+
+### FloorPlan (`src/features/floor-plan/`)
+
+A 3D view of a building's floors, drawn with three.js, with the walking guide. Ported from the GLE view of the original app.
+
+| File | Job |
+| --- | --- |
+| `ViewFloorPlanButton.tsx` | "View 3D floor plan" on the room panel |
+| `FloorPlanHost.tsx` | Shows the view when the store says it's open. Downloads it only the first time (`React.lazy`), because with three.js it is about 670 KB (the guide's model is another 880 KB, saved for offline use like the rest of the app) |
+| `FloorPlanView.tsx` | The full-screen view: toolbar, step instruction, "Back to the guide". Creates the scene, and frees it on close |
+| `scene/floorPlanScene.ts` | The 3D scene: renderer, camera, lights, drag and wheel controls, the animation loop |
+| `scene/buildBuilding.ts` | Floors, walls, railings, pillars, stairs, room doors and labels, built from the floor plan data |
+| `scene/guideModel.ts` | The walking guide: loads its 3D model (`public/models/guide.glb`), sizes it, and mixes its Walk and Idle animations each frame |
+| `scene/guideFigure.ts` | A simple stand-in guide built from shapes: shown while the model loads, and kept if it can't load |
+| `scene/routeRibbon.ts` | The route through the building; the part already walked fades away, and it's never drawn over the guide |
+| `scene/sceneKit.ts` | Small three.js helpers (boxes, labels, materials) and freeing them |
+| `FloorPlan.module.css` | Styles |
+
+Shared pieces: `src/store/floorPlanStore.ts` (open or not, and for which room), `src/lib/floorPlans.ts` and `src/data/floor-plans.json` (the buildings, and turning spots in a plan into map positions), `src/config/floorPlan.ts` (colors, including the stand-in guide's uniform; camera; the guide's height and speed; the shape of the stairs).
+
+How React and three.js work together: React owns the `<div>`, and three.js draws a canvas inside it. A `useEffect` in `FloorPlanView.tsx` creates the scene when the view opens, and its cleanup calls `dispose()`, which stops the animation loop and frees the graphics memory. Drag to turn around the guide, use the mouse wheel to zoom, and press Escape to close.
+
+How the guide walks: each frame it moves part of the way to its next spot (`walkSpeed`). Its steps keep pace with the distance it moved, so its feet don't slide, up to two walking cycles a second; when it moves faster than that, it glides. As it slows down, the Walk animation fades into Idle.
+
+#### The guide's 3D model (`art/guide/`)
+
+The model is a student in the uniform: light blue short-sleeved shirt with the maroon and gold stripe, necktie, lanyard and ID card, wristwatch, dark grey trousers and black shoes. It's made by Python scripts that run inside Blender (5.x), so every part can be changed by editing a number and building again. Each part is described as a shape (for example "an ellipsoid here, blended into the skull"), and Blender turns the shapes into meshes.
+
+| File | Job |
+| --- | --- |
+| `build_all.py` | Builds everything, in order. Start here |
+| `guidekit.py` | Shared helpers: coordinates, materials, lofts, the shape-to-mesh tool |
+| `build_head.py` | Head, face, ears, eyes, brows, and the skin colors of the face |
+| `build_hair.py` | The hair: short faded sides, longer on top, swept up at the front |
+| `build_arms.py` | Arms, hands and the watch |
+| `build_shirt.py` | Shirt, collar, placket, buttons, the chest stripe |
+| `build_accessories.py` | Tie, lanyard and ID card (its picture is generic: no real logo or name) |
+| `build_legs.py` | Trousers and shoes |
+| `rig.py` | The skeleton (21 bones), how the skin follows it, and the Walk, Idle and Pose animations |
+| `materials.py` | Fine surface detail for the pictures only (skin, hair, fabric) |
+| `scene_setup.py`, `render.py` | Lights and camera; renders the front, side, back, three-quarter and face pictures into `renders/` |
+| `export.py` | Makes a light copy (about 25,000 triangles) and writes `public/models/guide.glb` |
+| `guide-character.blend` | The finished Blender file, full detail (about 1.6 million triangles) |
+
+To change the model, open Blender, then in its Python console:
+
+```python
+import sys
+sys.path.insert(0, r"C:\path\to\AsaKaReact\art\guide")
+import build_all
+build_all.reload()          # read the edited scripts again
+build_all.build()           # about 40 seconds
+import render, export
+render.render_all()         # the pictures, if wanted
+export.export()             # the file the app loads
+```
+
+The face was modeled by eye from one front photo of a student who agreed to be the model, so it's a likeness, not a scan. The app shows the guide small, so it gets the light copy; the pictures in `renders/` show the full detail.
+
+### FlagWrongInfo, ReportMissingRoom and SavedReports (`src/features/reports/`)
+
+| File | Job |
+| --- | --- |
+| `FlagWrongInfoButton.tsx` | "Something wrong here? Flag it" on the room and building panels |
+| `FlagWrongInfoWindow.tsx` | What's wrong (a choice), the details, and what it should say |
+| `ReportMissingRoomButton.tsx` | "Report a missing room" when a search finds nothing |
+| `ReportMissingRoomWindow.tsx` | Room code, building, floor and details |
+| `SavedReportsWindow.tsx` | Every report sent from this device, with its status and the team's note |
+| `useSubmitReport.ts` | Sending from either window: busy state, errors, and what happens after |
+| `Reports.module.css` | Styles |
+
+Shared pieces: `src/store/reportsStore.ts` (the reports, saved in the browser, and sending them), `src/lib/reportOptions.ts` and `src/data/report-options.json` (the choices and the status words).
+
+A report is saved on the device first, then sent. Without internet it shows "Waiting to send" and goes by itself when the app is back online. Every report has its own id (`clientId`), so a report sent twice is still kept only once on the server. The team reads and answers reports through the admin endpoints (see `backend/README.md`).
+
+### Saving to the server
+
+| File | Job |
+| --- | --- |
+| `src/lib/api.ts` | `apiRequest()`: one request to the backend. When it fails it throws an `ApiError`; its `status` is 0 when there was no answer at all |
+| `src/lib/serverSync.ts` | The profile actions, and loading and sending the favorites and the schedule |
+| `src/hooks/useServerSync.ts` | Decides when to sync. `Home.tsx` calls it once |
+| `src/config/api.ts` | The server address (from `.env`) and how long to wait for an answer |
+
+The rule for favorites and the schedule:
+
+1. A change is saved on the device first, and the list is marked **unsynced**.
+2. With a profile and a connection, `useServerSync` sends the whole unsynced list. When the server has it, the mark is cleared. If sending fails, the mark stays, and the list is sent again when it changes, when the connection comes back, or when the app is opened again.
+3. When the app opens or comes back online, it loads the server's copy, but never over a list that is still unsynced, because the device's copy is newer.
+
+Sending the whole list each time keeps the server simple: the last list sent is always the newest, so there is nothing to merge.
+
+### The backend (`backend/`)
+
+The Spring Boot server. Each feature has a package with the same five parts (Controller, Service, Repository, entity, Dtos). How to run it, the API, and the admin key are in `backend/README.md`.
 
 ### App prompts (`src/features/pwa/`)
 

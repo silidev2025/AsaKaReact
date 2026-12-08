@@ -34,6 +34,8 @@ import RouteLine from "../get-directions/RouteLine";
 import UserLocationMarker from "../get-directions/UserLocationMarker";
 import { useFitToRoute } from "../get-directions/useFitToRoute";
 import { useWalkingRoute } from "../get-directions/useWalkingRoute";
+import RouteGuideMarker from "../route/RouteGuideMarker";
+import { useFollowRoute, useRouteStepsLine } from "../route/useFollowRoute";
 import { useFlyToResult } from "../search-results/useFlyToResult";
 import BuildingLabel from "./BuildingLabel";
 import OfflineMap from "./OfflineMap";
@@ -106,6 +108,11 @@ export default function CampusMap() {
   const route = useWalkingRoute();
   useFitToRoute(map, route, isMobile, stopOrbit);
 
+  // A step-by-step route to a room (the Route feature): its line through
+  // the steps, and the camera following the user (or the guide) along it.
+  const stepsLine = useRouteStepsLine();
+  useFollowRoute(map, isMobile, stopOrbit);
+
   // Each time the app is online: save the campus map for offline use, and
   // clear an old error so the real map gets another try.
   useEffect(() => {
@@ -163,6 +170,7 @@ export default function CampusMap() {
 
         {/* The walking route, drawn above the buildings. */}
         {route && <RouteLine route={route} />}
+        {stepsLine && <RouteLine id="room-route" route={stepsLine} />}
 
         {/* The campus pin in the middle of the map. */}
         <Marker longitude={centerLng} latitude={centerLat}>
@@ -185,7 +193,8 @@ export default function CampusMap() {
             />
           ))}
 
-        {/* The user's position, on top of everything else. */}
+        {/* The route's walking guide, then the user's position on top. */}
+        <RouteGuideMarker />
         <UserLocationMarker />
       </Map>
 
@@ -193,7 +202,7 @@ export default function CampusMap() {
         <OfflineMap
           activeBuildingName={activeBuildingName}
           onBuildingSelect={handleBuildingSelect}
-          route={route}
+          route={route ?? stepsLine}
         />
       )}
     </div>

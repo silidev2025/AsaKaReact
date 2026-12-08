@@ -11,6 +11,7 @@ import { useEffect, useRef } from "react";
 import { Search as SearchIcon, X } from "lucide-react";
 import searchData from "../../data/search.json";
 import { cx } from "../../lib/cx";
+import { useFloorPlanStore } from "../../store/floorPlanStore";
 import { useModalStore } from "../../store/modalStore";
 import { useQueryStore } from "../../store/queryStore";
 import Suggestions from "./Suggestions";
@@ -32,13 +33,15 @@ export default function Search() {
     inputRef.current?.focus(); // "?." skips it if the input isn't there
   }
 
-  // Escape empties the search, unless a pop-up window is open: then Escape
-  // belongs to the window, which closes itself (see src/components/Modal.tsx).
+  // Escape empties the search, unless a pop-up window or the 3D floor plan is
+  // open: then Escape belongs to that, which closes itself (see
+  // src/components/Modal.tsx and FloorPlanView.tsx).
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       // The window already used this key press, or is still open.
       if (event.defaultPrevented || useModalStore.getState().isOpen) return;
+      if (useFloorPlanStore.getState().roomCode !== null) return;
 
       // getState() reads the store's current values. Inside a listener that
       // is safer than the values from the last render, which may be old.

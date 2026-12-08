@@ -17,9 +17,11 @@ import Toast from "../../components/Toast";
 import { LAYOUT } from "../../config/layout";
 import { STORAGE_KEYS } from "../../config/storageKeys";
 import { readMockLocation } from "../../lib/mockLocation";
+import { useServerSync } from "../../hooks/useServerSync";
 import { readStorage } from "../../lib/storage";
 import { useLocationStore } from "../../store/locationStore";
 import { useModalStore } from "../../store/modalStore";
+import FloorPlanHost from "../floor-plan/FloorPlanHost";
 import Search from "../search/Search";
 import SidePanel from "../search-results/SidePanel";
 import ModalHost from "./ModalHost";
@@ -43,6 +45,10 @@ export default function Home() {
     }
   }, [openModal]);
 
+  // Keep favorites, the schedule and reports in step with the server
+  // (see src/hooks/useServerSync.ts).
+  useServerSync();
+
   // For testing away from campus: a pretend position from the address
   // (see src/lib/mockLocation.ts). Runs once.
   useEffect(() => {
@@ -60,6 +66,7 @@ export default function Home() {
         </div>
         <StatusBar />
       </div>
+      <FloorPlanHost />
       <ModalHost />
       <Toast />
     </>

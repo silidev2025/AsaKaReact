@@ -1,0 +1,25 @@
+[
+  {
+    "building": "GLE",
+    "title": "GLE Building",
+    "anchor": { "lng": 123.881132, "lat": 10.295309 },
+    "bearing": 175.3,
+    "entrance": { "x": -7, "z": 4.9 },
+    "floorCount": 8,
+    "floorHeight": 4.2,
+    "corridorLength": 52,
+    "corridorDepth": 7.2,
+    "roomSideZ": -3.35,
+    "railSideZ": 3.55,
+    "pillarSpacing": 8,
+    "stairs": [
+      { "label": "Left Stairs", "x": -23.5, "side": "left" },
+      { "label": "Right Stairs", "x": 23.5, "side": "right" }
+    ],
+    "rooms": [
+      { "code": "GLE 201", "floor": 2, "x": -18 },
+      { "code": null, "floor": 2, "x": -12.2 }
+    ],
+    "floorLabels": [2, 8]
+  }
+]

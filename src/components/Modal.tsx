@@ -29,6 +29,11 @@ type ModalProps = {
    * edge and has its own button, like the welcome window.
    */
   variant?: "standard" | "banner";
+  /**
+   * "wide" (64rem) for big content like a timetable; "narrow" (36rem) for
+   * forms and short lists, which look lost in a wide window.
+   */
+  size?: "wide" | "narrow";
   children: ReactNode;
 };
 
@@ -49,6 +54,7 @@ export default function Modal({
   onClose,
   label,
   variant = "standard",
+  size = "wide",
   children,
 }: ModalProps) {
   const { isMounted, isClosing } = usePresence(isOpen, EXIT_DURATION_MS);
@@ -87,7 +93,7 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={cx(s.window, variant === "banner" && s.banner)}
+        className={cx(s.window, variant === "banner" && s.banner, size === "narrow" && s.narrow)}
       >
         {variant === "standard" && (
           <button

@@ -14,8 +14,12 @@
 
 import type { CSSProperties } from "react";
 import { SCHEDULE_CONFIG } from "../../config/schedule";
-import type { ClassRow } from "../../lib/catalog";
-import { formatHourLabel, toTimetableBlocks, type TimetableBlock } from "../../lib/schedule";
+import {
+  formatHourLabel,
+  toTimetableBlocks,
+  type TimetableBlock,
+  type TimetableClass,
+} from "../../lib/schedule";
 import s from "./Timetable.module.css";
 
 const { firstHour, lastHour, days } = SCHEDULE_CONFIG;
@@ -40,7 +44,8 @@ function getBlockStyle(block: TimetableBlock): CSSProperties {
 }
 
 type TimetableProps = {
-  classes: ClassRow[];
+  /** A room's classes (Schedule) or the student's own (ImportSchedule). */
+  classes: TimetableClass[];
 };
 
 export default function Timetable({ classes }: TimetableProps) {

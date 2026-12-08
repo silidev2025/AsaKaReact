@@ -1,0 +1,39 @@
+{
+  "problems": {
+    "room": [
+      "Wrong building",
+      "Wrong floor",
+      "Wrong directions",
+      "Wrong class schedule",
+      "The room was renamed",
+      "The room doesn't exist anymore",
+      "Something else"
+    ],
+    "building": [
+      "Wrong place on the map",
+      "Wrong name",
+      "Wrong directions",
+      "Rooms are missing or wrong",
+      "Something else"
+    ]
+  },
+  "floors": [
+    "Ground floor",
+    "2nd floor",
+    "3rd floor",
+    "4th floor",
+    "5th floor",
+    "6th floor",
+    "7th floor",
+    "8th floor",
+    "Basement",
+    "Not sure"
+  ],
+  "statusLabels": {
+    "waiting": "Waiting to send",
+    "pending": "Received",
+    "reviewing": "Being reviewed",
+    "fixed": "Fixed",
+    "rejected": "Not changed"
+  }
+}

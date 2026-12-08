@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_SHARE_TITLE: string;
   readonly VITE_THEME_COLOR: string;
   readonly VITE_MAPTILER_KEY?: string;
+  /** Where the backend lives; empty means this same site (/api/...). */
+  readonly VITE_API_URL?: string;
 }
 
 interface ImportMeta {

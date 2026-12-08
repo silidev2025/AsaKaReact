@@ -13,6 +13,16 @@
   min-height: 0;
 }
 
+/* The Settings and "my location" buttons, stacked, location at the bottom.
+   The column itself lets taps through to the map; the buttons catch them. */
+.round-buttons {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.625rem;
+  pointer-events: none;
+}
+
 /* The white card holding the result. */
 .panel {
   display: flex;
@@ -40,6 +50,11 @@
     flex-direction: column;
     justify-content: flex-end;
     gap: 0.75rem;
+  }
+
+  /* Side by side above the sheet, so they don't take two rows of the map. */
+  .round-buttons {
+    flex-direction: row;
   }
 
   /* A sheet along the bottom that leaves the top of the map visible.

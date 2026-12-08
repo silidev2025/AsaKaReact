@@ -1,0 +1,61 @@
+/* Styles for the report buttons and SavedReportsWindow.tsx. The windows'
+   forms come from src/components/Window.module.css. */
+
+/* "Something wrong here? Flag it" under a room or building panel. */
+.flag-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  width: max-content;
+  padding: 0.25rem 0.375rem;
+  border-radius: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.flag-button:hover {
+  background-color: var(--color-primary-faint);
+  color: var(--color-primary);
+}
+
+/* "Report a missing room" inside a sentence. */
+.inline-link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Saved reports ---------- */
+
+.report-row {
+  align-items: flex-start;
+}
+
+.reviewer-note {
+  margin: 0.25rem 0 0;
+  color: var(--color-text-soft);
+  font-size: 0.8125rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+/* The refresh icon turns while checking (unless the user asked for less motion). */
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

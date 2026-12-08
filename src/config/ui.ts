@@ -16,6 +16,14 @@ export const TOAST = {
   durationMs: 5000,
 };
 
+export const CONFIRM_STEP = {
+  /**
+   * Buttons that erase something ("Delete profile", "Reset app") ask
+   * "Tap again to confirm". They go back to normal after this long.
+   */
+  resetAfterMs: 4000,
+};
+
 export const INSTALL_PROMPT = {
   /**
    * The install prompt only appears on these sites (the testing tunnels),

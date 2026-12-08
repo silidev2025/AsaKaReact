@@ -3,13 +3,19 @@
 //   box empty, has recent searches ....... "Recent searches"
 //   box empty, no recent searches ........ "Trending searches"
 //   text typed, something matches ........ the matching buildings and rooms
-//   text typed, nothing matches .......... "No CIT-U match found for ..."
+//   text typed, nothing matches .......... "No CIT-U match found for ...",
+//                                          with "Report a missing room"
 //
-// When the box is empty the dropdown is always visible, and ends with
-// "Browse all buildings" (from the Directory feature). Otherwise it only
-// shows while the search box has focus (see Search.module.css).
+// When the box is empty the dropdown is always visible. It starts with the
+// starred places (Favorites feature) and ends with the next class from the
+// student's schedule (ImportSchedule) and "Browse all buildings"
+// (Directory). Otherwise it only shows while the search box has focus (see
+// Search.module.css).
 
 import OpenDirectoryButton from "../directory/OpenDirectoryButton";
+import FavoritesSection from "../favorites/FavoritesSection";
+import NextClassHint from "../import-schedule/NextClassHint";
+import ReportMissingRoomButton from "../reports/ReportMissingRoomButton";
 import { CAMPUS } from "../../lib/campus";
 import { cx } from "../../lib/cx";
 import {
@@ -74,14 +80,17 @@ export default function Suggestions() {
     }
     return (
       <p className={s.noMatch}>
-        No {CAMPUS.shortName} match found for <strong>{inputValue}</strong>
+        No {CAMPUS.shortName} match found for <strong>{inputValue}</strong>. Is it a room we don't have?{" "}
+        <ReportMissingRoomButton roomCode={inputValue} />
       </p>
     );
   }
 
   return (
     <div className={cx(s.suggestions, isEmpty && s.alwaysVisible)}>
+      {isEmpty && <FavoritesSection />}
       {renderContent()}
+      {isEmpty && <NextClassHint />}
       {isEmpty && <OpenDirectoryButton />}
     </div>
   );

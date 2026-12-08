@@ -1,0 +1,5 @@
+Subject Code	Description	Section	Type	Units	Schedule	Room
+CSIT340	Industry Elective 1	G1	LEC	3	TTh 01:00PM-02:30PM	GLE 201
+CSIT327	Information Management 2	G2	LEC	2	MW 09:00AM-10:00AM	RTL 302
+CSIT327	Information Management 2	G2	LAB	1	F 09:00AM-12:00PM	ALLIED 102
+GE 103	Science, Technology and Society	F3	LEC	3	MWF 03:00PM-04:00PM	NGE 405
