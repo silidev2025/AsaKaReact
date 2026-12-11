@@ -1,0 +1,18 @@
+DirectoryIndex index.html
+
+AddType application/manifest+json .webmanifest
+AddType model/gltf-binary .glb
+AddType application/wasm .wasm
+
+# Single-page app: send paths that aren't real files (like /changelog) to index.html
+RewriteEngine On
+RewriteBase /
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.html [L]
+
+# Never cache the service worker or the page, so updates arrive
+<FilesMatch "^(sw\.js|index\.html)$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>

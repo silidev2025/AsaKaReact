@@ -94,11 +94,10 @@
   scrollbar-color: var(--color-scrollbar) var(--color-scrollbar-track);
 }
 
-/* Shown while typing and the box has focus. ":focus-within" means "this
-   element, or anything inside it, has the keyboard focus". */
-.is-typing:focus-within .suggestions,
-/* Shown whenever the box is empty (recent or trending searches). */
-.suggestions.always-visible {
+/* Shown only after the user taps the search box (and not once a result is
+   picked). ":focus-within" means "this element, or anything inside it, has
+   the keyboard focus". */
+.is-typing:focus-within .suggestions {
   opacity: 1;
   pointer-events: auto;
 }

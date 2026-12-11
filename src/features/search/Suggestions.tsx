@@ -1,27 +1,19 @@
 // The dropdown under the search box. What it shows depends on the text:
 //
 //   box empty, has recent searches ....... "Recent searches"
-//   box empty, no recent searches ........ "Trending searches"
+//   box empty, no recent searches ........ nothing (the dropdown stays shut)
 //   text typed, something matches ........ the matching buildings and rooms
 //   text typed, nothing matches .......... "No CIT-U match found for ...",
 //                                          with "Report a missing room"
 //
-// When the box is empty the dropdown is always visible. It starts with the
-// starred places (Favorites feature) and ends with the next class from the
-// student's schedule (ImportSchedule) and "Browse all buildings"
-// (Directory). Otherwise it only shows while the search box has focus (see
-// Search.module.css).
+// The dropdown only shows after the user taps the search box, and hides once
+// a result is picked (see Search.module.css).
 
-import OpenDirectoryButton from "../directory/OpenDirectoryButton";
-import FavoritesSection from "../favorites/FavoritesSection";
-import NextClassHint from "../import-schedule/NextClassHint";
 import ReportMissingRoomButton from "../reports/ReportMissingRoomButton";
 import { CAMPUS } from "../../lib/campus";
-import { cx } from "../../lib/cx";
 import {
   getSuggestions,
   isKnownSearchItem,
-  TRENDING_SEARCHES,
   type SearchItem,
 } from "../../lib/search";
 import { useQueryStore } from "../../store/queryStore";
@@ -59,19 +51,11 @@ export default function Suggestions() {
 
   // An early "return" picks what to show inside the dropdown.
   function renderContent() {
-    if (isEmpty && knownRecentSearches.length > 0) {
+    if (isEmpty) {
       return (
         <>
           <h2 className={s.heading}>Recent searches</h2>
           {renderItems(knownRecentSearches)}
-        </>
-      );
-    }
-    if (isEmpty) {
-      return (
-        <>
-          <h2 className={s.heading}>Trending searches</h2>
-          {renderItems(TRENDING_SEARCHES)}
         </>
       );
     }
@@ -86,12 +70,16 @@ export default function Suggestions() {
     );
   }
 
+  // An empty box with no recent searches has nothing to show, so no
+  // dropdown at all (rather than an empty white box).
+  if (isEmpty && knownRecentSearches.length === 0) return null;
+
   return (
-    <div className={cx(s.suggestions, isEmpty && s.alwaysVisible)}>
-      {isEmpty && <FavoritesSection />}
+    // preventDefault on mousedown keeps the focus in the search box while a
+    // row is tapped. Without it, some browsers (Safari) take the focus away
+    // first, the dropdown hides, and the tap lands on nothing.
+    <div className={s.suggestions} onMouseDown={(event) => event.preventDefault()}>
       {renderContent()}
-      {isEmpty && <NextClassHint />}
-      {isEmpty && <OpenDirectoryButton />}
     </div>
   );
 }

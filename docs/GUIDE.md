@@ -203,7 +203,7 @@ How a search flows:
 3. Clicking a row calls `selectResult(item)`: the box shows the name, the type becomes `"result"`, and the item goes to the front of the recent searches.
 4. The side panel and the map react to the result (see SearchResults below).
 
-Why the dropdown is sometimes visible without focus: when the box is empty it always shows recent or trending searches, as the original app does. While typing it only shows when the box has focus, and it hides once a result is picked.
+When the dropdown shows: only after the search box is tapped, and it hides once a result is picked. With the box empty it lists the recent searches only (and stays shut if there are none).
 
 ### SearchResults (`src/features/search-results/`)
 
